@@ -1,41 +1,66 @@
 <script>
   import { onMount } from "svelte";
+
   import Login from "./pages/Login.svelte";
   import Layout from "./components/Layout.svelte";
+  import Dashboard from "./pages/Dashboard.svelte";
+  import Students from "./pages/Students.svelte";
+  import AddStudent from "./pages/AddStudent.svelte";
+  import EditStudent from "./pages/EditStudent.svelte";
+  import StudentDetail from "./pages/StudentDetail.svelte";
+  import DeactivatedStudents from "./pages/students/DeactivatedStudents.svelte";
 
   let loggedIn = false;
   let user = null;
+
+  let currentPage = null;
+  let pageProps = {};
 
   onMount(async () => {
     const session = await window.api.getSession();
     if (session) {
       loggedIn = true;
       user = session;
+      currentPage = "Dashboard";
     }
   });
 
-  function handleLogin(event) {
+  function handleLogin(e) {
     loggedIn = true;
-    user = event.detail;
+    user = e.detail;
+    currentPage = "Dashboard";
   }
 
   async function handleLogout() {
     loggedIn = false;
     user = null;
+    currentPage = null;
     await window.api.logout();
+  }
+
+  function goTo(page, props = {}) {
+    currentPage = page;
+    pageProps = props;
   }
 </script>
 
 {#if !loggedIn}
   <Login on:login-success={handleLogin} />
 {:else}
-  <Layout {user} on:logout={handleLogout} />
+  <Layout {user} {goTo} on:logout={handleLogout}>
+    {#if currentPage === "Dashboard"}
+      <Dashboard {user} {goTo} />
+    {:else if currentPage === "Students"}
+      <Students {goTo} />
+    {:else if currentPage === "DeactivatedStudents"}
+      <DeactivatedStudents {goTo} />
+    {:else if currentPage === "AddStudent"}
+      <AddStudent {goTo} />
+    {:else if currentPage === "EditStudent"}
+      <!-- ✅ id -->
+      <EditStudent studentId={pageProps.id} {goTo} />
+    {:else if currentPage === "StudentDetail"}
+      <StudentDetail studentId={pageProps.id} {goTo} />
+    {/if}
+  </Layout>
 {/if}
-
-<style>
-  :global(body) {
-    margin: 0;
-    font-family: system-ui, sans-serif;
-    background: #020617;
-  }
-</style>

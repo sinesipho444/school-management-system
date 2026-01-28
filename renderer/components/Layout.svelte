@@ -1,97 +1,77 @@
 <script>
   import { createEventDispatcher } from "svelte";
   import Sidebar from "./Sidebar.svelte";
-  import Dashboard from "../pages/Dashboard.svelte";
 
-  export let user;
-
+  export let user; // Logged-in user info
+  export let activePage; // Current active page
+  export let goTo; // Function to switch pages
   const dispatch = createEventDispatcher();
 
+  // Trigger logout in App.svelte
   function logout() {
     dispatch("logout");
+  }
+
+  // Called when Sidebar emits itemClick
+  function changePage(event) {
+    goTo(event.detail); // Tell App.svelte to switch page
   }
 </script>
 
 <div class="layout">
-  <Sidebar />
+  <!-- Sidebar -->
+  <Sidebar {activePage} open on:itemClick={changePage} />
 
   <main class="content">
-    <!-- Top Navbar -->
+    <!-- Navbar -->
     <div class="navbar">
       <div class="nav-spacer"></div>
       <button class="logout" on:click={logout}>Logout</button>
     </div>
 
-    <!-- Page Content -->
+    <!-- Page content is handled by App.svelte via slot -->
     <div class="page">
-      <Dashboard {user} />
+      <slot />
     </div>
   </main>
 </div>
 
 <style>
-  :root {
-    --white: #fff;
-    --bg-white: #e5e7eb;
-    --orange: #f3590f;
-    --bg-page: #06669c;
-    --bg-card: #e5e7eb;
-    --primary: #f3590f;
-    --primary-hover: #431d7c;
-    --accent: #1e40af;
-    --text-dark: #020617;
-    --text-light: #e5e7eb;
-    --input-bg: #1f2933;
-    --error: #ef4444;
-    --border-soft: rgba(255, 255, 255, 0.15);
-  }
   .layout {
     display: flex;
     height: 100vh;
   }
-
   .content {
     flex: 1;
     display: flex;
     flex-direction: column;
   }
-
-  /* NAVBAR (layout only) */
   .navbar {
     height: 56px;
     padding: 0 20px;
     display: flex;
-    background: var(--white);
     align-items: center;
     justify-content: flex-end;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: #fff;
+    border-bottom: 1px solid #f3590f;
   }
-
   .logout {
-    border: none !important;
-    padding: 12px 20px !important;
-    border-radius: none !important;
-    cursor: pointer !important;
-    font-weight: 700 !important;
-    border-bottom: 2px solid var(--white) !important;
-    background-color: var(--white);
-    color: var(--orange) !important;
-
-    /* Smooth transition for both background and border */
-    transition:
-      background-color 0.2s ease,
-      border-bottom 0.2s ease;
+    border: none;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-weight: 700;
+    background-color: #fff;
+    color: #020617;
+    border-radius: 6px;
+    transition: all 0.2s ease;
   }
-
   .logout:hover {
-    color: var(--text-dark) !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
   }
-
-  /* PAGE CONTENT */
   .page {
-    background: var(--bg-white);
     flex: 1;
-    padding: 20px;
+    padding: 60px 20px 20px 20px;
     overflow-y: auto;
+    background: #e5e7eb;
   }
 </style>

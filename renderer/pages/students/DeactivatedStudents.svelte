@@ -1,7 +1,7 @@
 <script>
   import { onMount } from "svelte";
   import { FontAwesomeIcon } from "@fortawesome/svelte-fontawesome";
-  import { faEye, faCheck } from "@fortawesome/free-solid-svg-icons";
+  import { faEye, faCheck, faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 
   export let goTo;
 
@@ -34,12 +34,15 @@
   onMount(loadStudents);
 </script>
 
-<div class="student-page">
-  <div class="header-row">
+  <div class="page-header">
     <h2>Deactivated Students</h2>
+  </div>
 
+<div class="student-page">
+  <div class="top-bar">
     <button class="btn secondary" on:click={() => goTo("Students")}>
-      Back to Active
+    <FontAwesomeIcon icon={faArrowLeft} />
+      Back 
     </button>
   </div>
 
@@ -57,21 +60,21 @@
             <th>Surname</th>
             <th>Email</th>
             <th>Actions</th>
-          </tr>
+          </tr> 
         </thead>
 
         <tbody>
           {#each students as student}
             <tr>
               <td>{student.student_number}</td>
-              <td>{student.first_name}</td>
+              <td>{student.name}</td>
               <td>{student.surname}</td>
               <td>{student.email || "—"}</td>
               <td class="actions-cell">
                 <!-- <button
                   class="action-btn"
                   on:click={() => handleView(student)}
-                  title="View"
+                  title="View" 
                 >
                   <FontAwesomeIcon icon={faEye} />
                 </button> -->
@@ -105,7 +108,8 @@
     padding: 12px 16px;
     border-radius: 8px;
     margin-bottom: 16px;
-    font-weight: 600;
+    font-weight: 400;
+    font-family: system-ui, sans-serif;
   }
 
   .action-btn.activate {
@@ -115,6 +119,11 @@
   .action-btn.activate:hover {
     background: #dcfce7;
   }
+
+  .top-bar {
+    margin-bottom: 1rem;
+  }
+
 
   .student-page {
     padding: 0 4px 24px;
@@ -128,6 +137,22 @@
     margin-bottom: 20px;
     gap: 16px;
     flex-wrap: wrap;
+  }
+
+    .page-header {
+    background: #ffffff;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 1.25rem;
+  }
+
+  .page-header h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #111827;
+    font-family: system-ui, sans-serif;
   }
 
   h2 {
@@ -150,8 +175,14 @@
     cursor: pointer;
   }
 
+  .btn.secondary {
+    background: transparent;
+    color: #111827;
+    font-weight: 600;
+  }
+
   .btn.secondary:hover {
-    background: #1f2937;
+    background: #ffffff;
   }
 
   .table-wrapper {
@@ -173,16 +204,19 @@
   .student-table td {
     padding: 14px 16px;
     text-align: left;
+    font-family: system-ui, sans-serif;
   }
 
   .student-table thead th {
     font-weight: 600;
     font-size: 0.8rem;
     border-bottom: 2px solid #e5e7eb;
+    font-family: system-ui, sans-serif;
   }
 
   .student-table td {
     border-bottom: 1px solid #f3f4f6;
+    font-family: system-ui, sans-serif;
   }
 
   .actions-cell {

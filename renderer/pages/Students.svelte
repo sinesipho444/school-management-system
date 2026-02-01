@@ -5,7 +5,7 @@
     faPlus,
     faEye,
     faEdit,
-    faBan,
+    faTrash,
   } from "@fortawesome/free-solid-svg-icons";
 
   export let goTo;
@@ -48,11 +48,11 @@
   }
 </script>
 
+<div class="header-container">
+  <h2>Students</h2>
+</div>
 <div class="student-page">
   <!-- White background container for the title -->
-  <div class="header-container">
-    <h2>Students</h2>
-  </div>
 
   <!-- Right-aligned buttons container (no background) -->
   <div class="actions-wrapper">
@@ -64,7 +64,7 @@
         class="btn secondary"
         on:click={() => goTo("DeactivatedStudents")}
       >
-        View Deactivated
+        <FontAwesomeIcon icon={faEye} /> View Deactivated
       </button>
     </div>
   </div>
@@ -116,7 +116,7 @@
                   title="Deactivate"
                   on:click={() => handleDeactivate(student)}
                 >
-                  <FontAwesomeIcon icon={faBan} /> Remove
+                  <FontAwesomeIcon icon={faTrash} /> Remove
                 </button>
               </td>
             </tr>
@@ -139,8 +139,10 @@
     width: 100%;
     background: white;
     padding: 1rem 1.25rem;
+    margin-top: 0 !important;
+    margin-left: 0 !important;
     margin-bottom: 0.75rem;
-    border-radius: 8px;
+    border-radius: 0px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   }
 
@@ -149,6 +151,7 @@
     font-size: 1.6rem;
     font-weight: 600;
     color: #1f2937;
+    font-family: system-ui, sans-serif;
   }
 
   .actions-wrapper {
@@ -163,7 +166,7 @@
     justify-content: flex-end; /* extra safety */
   }
 
-  /* .btn {
+  .btn {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -173,14 +176,15 @@
     font-weight: 500;
     font-size: 0.95rem;
     cursor: pointer;
-  } */
+    transition: background 0.2s ease;
+  }
 
   .btn.primary {
-    background: #374151;
+    background: #ea580c;
     color: white;
   }
   .btn.primary:hover {
-    background: #1f2937;
+    background: #c2410c;
   }
 
   .btn.secondary {
@@ -229,12 +233,11 @@
 
   thead th {
     background: #f9fafb;
-    font-weight: 600;
+    font-weight: 400;
     color: #374151;
     border-bottom: 1px solid #d1d5db;
     text-transform: none;
-    font-size: 18px;
-    letter-spacing: 0.4px;
+    font-size: 0.95rem;
   }
 
   tbody tr {
@@ -243,10 +246,6 @@
 
   tbody tr:last-child {
     border-bottom: none;
-  }
-
-  th {
-    font-size: 18px;
   }
 
   td.actions {

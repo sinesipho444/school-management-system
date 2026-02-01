@@ -2,9 +2,9 @@
   import { createEventDispatcher } from "svelte";
   import Sidebar from "./Sidebar.svelte";
 
-  export let user; // Logged-in user info
-  export let activePage; // Current active page
-  export let goTo; // Function to switch pages
+  export const user = null;
+  export let activePage; 
+  export let goTo; 
   const dispatch = createEventDispatcher();
 
   // Trigger logout in App.svelte
@@ -14,7 +14,7 @@
 
   // Called when Sidebar emits itemClick
   function changePage(event) {
-    goTo(event.detail); // Tell App.svelte to switch page
+    goTo(event.detail); 
   }
 </script>
 
@@ -29,7 +29,7 @@
       <button class="logout" on:click={logout}>Logout</button>
     </div>
 
-    <!-- Page content is handled by App.svelte via slot -->
+    
     <div class="page">
       <slot />
     </div>

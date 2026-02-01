@@ -48,9 +48,21 @@
   let saving = false;
   let error = "";
 
+  // Function to validate all required fields
+  function validateFields() {
+    if (!name.trim()) return "First Name is required.";
+    if (!surname.trim()) return "Surname is required.";
+    if (!dob.trim()) return "Date of Birth is required.";
+    if (!registration_date.trim()) return "Registration Date is required.";
+    if (!attendance_category.trim()) return "Attendance Category is required.";
+    if (!gender.trim()) return "Gender is required.";
+    return null;
+  }
+
   async function saveStudent() {
-    if (!name || !surname || !dob) {
-      error = "Please fill all required fields: Name, Surname, Date of Birth.";
+    const validationError = validateFields();
+    if (validationError) {
+      error = validationError;
       return;
     }
 
@@ -138,13 +150,16 @@
     error = "";
   }
 </script>
-
+  <div class="page-header">
+    <h2>Add New Learner</h2>
+  </div>
 <div class="form-page">
-  <h1>Add New Learner</h1>
-
-  <button class="back-btn" on:click={() => goTo("Students")}>
-    <FontAwesomeIcon icon={faArrowLeft} /> Back
-  </button>
+  <div class="top-bar">
+    <button class="btn secondary" on:click={() => goTo("Students")}>
+    <FontAwesomeIcon icon={faArrowLeft} />
+      Back 
+    </button>
+  </div>
 
   {#if error}
     <p class="hint">{error}</p>
@@ -157,21 +172,12 @@
       <div class="form-grid">
         <div class="field">
           <label for="registration_date">Registration Date</label>
-          <input
-            id="registration_date"
-            type="date"
-            bind:value={registration_date}
-            required
-          />
+          <input id="registration_date" type="date" bind:value={registration_date} required />
         </div>
 
         <div class="field">
           <label for="attendance_category">Attendance Category</label>
-          <select
-            id="attendance_category"
-            bind:value={attendance_category}
-            required
-          >
+          <select id="attendance_category" bind:value={attendance_category} required>
             <option value="">Select</option>
             <option value="Part Time">Part Time</option>
             <option value="Full Time">Full Time</option>
@@ -186,28 +192,17 @@
 
         <div class="field">
           <label for="name">First Name</label>
-          <input
-            id="name"
-            placeholder="First Name"
-            bind:value={name}
-            required
-          />
+          <input id="name" placeholder="First Name" bind:value={name} required />
         </div>
 
         <div class="field">
           <label for="surname">Surname</label>
-          <input
-            id="surname"
-            placeholder="Surname"
-            bind:value={surname}
-            required
-          />
+          <input id="surname" placeholder="Surname" bind:value={surname} required />
         </div>
 
         <div class="field">
-          <label for="initials"
-            >Initials <span class="optional">(optional)</span></label
-          >
+          <label for="initials">Initials</label>
+          <span class="optional">(optional)</span>
           <input id="initials" placeholder="Initials" bind:value={initials} />
         </div>
 
@@ -233,39 +228,17 @@
 
         <div class="field">
           <label for="nationality">Nationality</label>
-          <input
-            id="nationality"
-            placeholder="Nationality"
-            bind:value={nationality}
-          />
+          <input id="nationality" placeholder="Nationality" bind:value={nationality} />
         </div>
 
         <div class="field">
           <label for="id_passport">ID / Passport</label>
-          <input
-            id="id_passport"
-            placeholder="ID / Passport"
-            bind:value={id_passport}
-          />
+          <input id="id_passport" placeholder="ID / Passport" bind:value={id_passport} />
         </div>
 
-        <!-- <div class="field full-width">
-          <label for="highest_qualification">Highest Qualification</label>
-          <select id="highest_qualification" bind:value={highest_qualification}>
-            <option value="">Select</option>
-            <option value="High School">High School</option>
-            <option value="Undergraduate">Undergraduate</option>
-            <option value="Postgraduate">Postgraduate</option>
-            <option value="Doctorate">Doctorate</option>
-          </select>
-        </div> -->
         <div class="field full-width">
           <label for="highest_qualification">Highest Qualification</label>
-          <input
-            id="highest_qualification"
-            placeholder="Enter Highest Qualification"
-            bind:value={highest_qualification}
-          />
+          <input id="highest_qualification" placeholder="Enter Highest Qualification" bind:value={highest_qualification} />
         </div>
       </div>
     </section>
@@ -326,7 +299,7 @@
       </div>
     </section>
 
-    <!-- Next of Kin -->
+    <!-- Next of Kin Section -->
     <section class="form-section">
       <h2>Next of Kin</h2>
       <div class="form-grid">
@@ -357,7 +330,7 @@
       </div>
     </section>
 
-    <!-- Mother Details -->
+    <!-- Mother Details Section -->
     <section class="form-section">
       <h2>Mother Details</h2>
       <div class="form-grid">
@@ -405,7 +378,7 @@
       </div>
     </section>
 
-    <!-- Father Details -->
+    <!-- Father Details Section -->
     <section class="form-section">
       <h2>Father Details</h2>
       <div class="form-grid">
@@ -480,23 +453,8 @@
     margin: 0 auto;
   }
 
-  .back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: transparent;
-    border: none;
-    color: #020617;
-    font-weight: 600;
-    font-size: 1.1rem;
-    padding: 0.5rem 1.25rem;
-    border-radius: 8px;
-    cursor: pointer;
-    margin-bottom: 1.5rem;
-  }
-  .back-btn:hover {
-    background: #fff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    .top-bar {
+    margin-bottom: 1rem;
   }
 
   .form-section {
@@ -505,14 +463,64 @@
     border-radius: 12px;
     margin-bottom: 2rem;
     border: 1px solid var(--border);
+    background: #ffffff !important;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   }
 
-  h2 {
-    margin: 0 0 1.6rem;
-    color: var(--primary);
-    font-size: 1.45rem;
+  .page-header {
+    background: #ffffff;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 1.25rem;
   }
+
+  .page-header h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #111827;
+    font-family: system-ui, sans-serif;
+  }
+
+  label {
+    font-family: system-ui, sans-serif;
+    font-weight: 600;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1f2937;
+    padding-left: 0.5rem;
+    border-left: 4px solid #ea580c;
+    margin-bottom: 2rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: #374151;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn.secondary {
+    background: transparent;
+    color: #111827;
+    font-weight: 600;
+  }
+
+  .btn.secondary:hover {
+    background: #ffffff;
+  }
+
 
   .hint {
     color: var(--muted);
@@ -541,6 +549,8 @@
     font-size: 0.82rem;
     color: var(--muted);
     font-weight: normal;
+    display: inline-block;
+    margin-left: 0.25rem;
   }
 
   input,

@@ -125,7 +125,7 @@
 
       motherFirstName = data.mother_first_name ?? "";
       motherSurname = data.mother_surname ?? "";
-      motherEmail = data.mother_email ?? "";
+      motherEmail = data.mother_email ?? ""; 
       motherPhone = data.mother_phone ?? "";
       motherAltPhone = data.mother_alt_phone ?? "";
 
@@ -203,13 +203,17 @@
   }
 </script>
 
+  <div class="page-header">
+    <h2>Edit Learner</h2>
+  </div>
 <!-- FORM -->
 <div class="form-page">
-  <h1>Edit Learner</h1>
 
   <button class="back-btn" on:click={() => goTo("Students")}>
     <FontAwesomeIcon icon={faArrowLeft} /> Back
   </button>
+
+
 
   {#if loading}
     <p class="hint">Loading learner data...</p>
@@ -217,162 +221,112 @@
     <p class="hint error">{error}</p>
   {:else}
     <form on:submit|preventDefault={saveStudent}>
+      <!-- Learner Info -->
       <div class="form-section">
         <h2>Learner Info</h2>
         <div class="form-grid">
           <div class="field">
-            <label>First Name</label>
-            <input bind:value={name} />
+            <label for="name">First Name</label>
+            <input id="name" bind:value={name} />
           </div>
+
           <div class="field">
-            <label>Surname</label>
-            <input bind:value={surname} />
+            <label for="surname">Surname</label>
+            <input id="surname" bind:value={surname} />
           </div>
+
           <div class="field">
-            <label>Initials</label>
-            <input bind:value={initials} />
+            <label for="initials">Initials</label>
+            <input id="initials" bind:value={initials} />
           </div>
+
           <div class="field">
-            <label>Gender</label>
-            <select bind:value={gender}>
+            <label for="gender">Gender</label>
+            <select id="gender" bind:value={gender}>
               <option value="">Select</option>
               <option value="M">M</option>
               <option value="F">F</option>
             </select>
           </div>
+
           <div class="field">
-            <label>Date of Birth</label>
-            <input type="date" bind:value={dob} />
+            <label for="dob">Date of Birth</label>
+            <input id="dob" type="date" bind:value={dob} />
           </div>
+
           <div class="field">
-            <label>Nationality</label>
-            <input bind:value={nationality} />
+            <label for="nationality">Nationality</label>
+            <input id="nationality" bind:value={nationality} />
           </div>
+
           <div class="field">
-            <label>ID / Passport</label>
-            <input bind:value={idPassport} />
+            <label for="idPassport">ID / Passport</label>
+            <input id="idPassport" bind:value={idPassport} />
           </div>
+
           <div class="field">
-            <label>Highest Qualification</label>
-            <input bind:value={highestQualification} />
+            <label for="highestQualification">Highest Qualification</label>
+            <input
+              id="highestQualification"
+              bind:value={highestQualification}
+            />
           </div>
         </div>
       </div>
 
+      <!-- Address -->
       <div class="form-section">
         <h2>Address</h2>
         <div class="form-grid">
           <div class="field">
-            <label>Street Number</label>
-            <input bind:value={streetNumber} />
+            <label for="streetNumber">Street Number</label>
+            <input id="streetNumber" bind:value={streetNumber} />
           </div>
+
           <div class="field">
-            <label>Street Name</label>
-            <input bind:value={streetName} />
+            <label for="streetName">Street Name</label>
+            <input id="streetName" bind:value={streetName} />
           </div>
+
           <div class="field">
-            <label>Town</label>
-            <input bind:value={town} />
+            <label for="town">Town</label>
+            <input id="town" bind:value={town} />
           </div>
+
           <div class="field">
-            <label>City</label>
-            <input bind:value={city} />
+            <label for="city">City</label>
+            <input id="city" bind:value={city} />
           </div>
+
           <div class="field">
-            <label>Province</label>
-            <input bind:value={province} />
+            <label for="province">Province</label>
+            <input id="province" bind:value={province} />
           </div>
+
           <div class="field">
-            <label>Telephone</label>
-            <input bind:value={telephone} />
+            <label for="telephone">Telephone</label>
+            <input id="telephone" bind:value={telephone} />
           </div>
+
           <div class="field">
-            <label>Cell</label>
-            <input bind:value={cell} />
+            <label for="cell">Cell</label>
+            <input id="cell" bind:value={cell} />
           </div>
+
           <div class="field">
-            <label>Email</label>
-            <input type="email" bind:value={email} />
+            <label for="email">Email</label>
+            <input id="email" type="email" bind:value={email} />
           </div>
         </div>
       </div>
 
-      <div class="form-section">
-        <h2>Next of Kin</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label>Name</label>
-            <input bind:value={nextOfKinName} />
-          </div>
-          <div class="field">
-            <label>Relation</label>
-            <input bind:value={nextOfKinRelation} />
-          </div>
-          <div class="field">
-            <label>Contact</label>
-            <input bind:value={nextOfKinContact} />
-          </div>
-        </div>
-      </div>
-
-      <div class="form-section">
-        <h2>Mother</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label>First Name</label>
-            <input bind:value={motherFirstName} />
-          </div>
-          <div class="field">
-            <label>Surname</label>
-            <input bind:value={motherSurname} />
-          </div>
-          <div class="field">
-            <label>Email</label>
-            <input bind:value={motherEmail} />
-          </div>
-          <div class="field">
-            <label>Phone</label>
-            <input bind:value={motherPhone} />
-          </div>
-          <div class="field">
-            <label>Alt Phone</label>
-            <input bind:value={motherAltPhone} />
-          </div>
-        </div>
-      </div>
-
-      <div class="form-section">
-        <h2>Father</h2>
-        <div class="form-grid">
-          <div class="field">
-            <label>First Name</label>
-            <input bind:value={fatherFirstName} />
-          </div>
-          <div class="field">
-            <label>Surname</label>
-            <input bind:value={fatherSurname} />
-          </div>
-          <div class="field">
-            <label>Email</label>
-            <input bind:value={fatherEmail} />
-          </div>
-          <div class="field">
-            <label>Phone</label>
-            <input bind:value={fatherPhone} />
-          </div>
-          <div class="field">
-            <label>Alt Phone</label>
-            <input bind:value={fatherAltPhone} />
-          </div>
-        </div>
-      </div>
-
+      <!-- Status -->
       <div class="form-section">
         <h2>Status</h2>
         <div class="form-grid">
           <div class="field">
-            <label>Active</label>
-            <input type="checkbox" bind:checked={isActive} />
+            <label for="isActive">Active</label>
+            <input id="isActive" type="checkbox" bind:checked={isActive} />
           </div>
         </div>
       </div>
@@ -382,9 +336,9 @@
           <FontAwesomeIcon icon={faSave} />
           {saving ? "Saving..." : "Save Changes"}
         </button>
-        <button type="button" class="clear" on:click={() => goTo("Students")}
-          >Cancel</button
-        >
+        <button type="button" class="clear" on:click={() => goTo("Students")}>
+          Cancel
+        </button>
       </div>
     </form>
   {/if}
@@ -397,13 +351,29 @@
     max-width: 1100px;
     margin: 0 auto;
   }
+  .page-header {
+    background: #ffffff;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 1.25rem;
+  }
+
+  .page-header h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #111827;
+    font-family: system-ui, sans-serif;
+  }
+
   .back-btn {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
     background: transparent;
     border: none;
-    font-weight: 600;
+    font-weight: 400;
     font-size: 1.1rem;
     padding: 0.5rem 1.25rem;
     border-radius: 8px;
@@ -423,27 +393,32 @@
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   }
 
+  label {
+    font-family: system-ui, sans-serif;
+    font-weight: 600;
+  }
+
   h1 {
-    font-family: sans-serif;
+    font-family: system-ui, sans-serif;
   }
 
   h2 {
     margin: 0 0 1.6rem;
     color: #f97316;
     font-size: 1.45rem;
-    font-family: sans-serif;
+    font-family: system-ui, sans-serif;
   }
   .hint {
     color: #64748b;
     font-size: 0.95rem;
     margin: -0.8rem 0 1.6rem 0;
-    font-family: sans-serif;
+    font-family: system-ui, sans-serif;
   }
   .error {
     color: #dc2626;
     font-weight: 500;
     margin: 1rem 0;
-    font-family: sans-serif;
+    font-family: system-ui, sans-serif;
   }
   .form-grid {
     display: flex;
@@ -456,9 +431,9 @@
     gap: 0.45rem;
     flex: 1 1 45%;
   }
-  .field.full-width {
+  /* .field.full-width {
     flex: 1 1 100%;
-  }
+  } */
   input,
   select {
     width: 100%;
@@ -489,7 +464,7 @@
     font-weight: 600;
     cursor: pointer;
     font-size: 1.05rem;
-    font-family: sans-serif;
+    font-family: system-ui, sans-serif;
   }
   .save:hover {
     background: #c2410c;
@@ -507,7 +482,7 @@
     font-weight: 600;
     cursor: pointer;
     font-size: 1.05rem;
-    font-family: sans-serif;
+    font-family: system-ui, sans-serif;
   }
   .clear:hover {
     background: #cbd5e1;
@@ -520,4 +495,4 @@
       padding: 1.6rem;
     }
   }
-</style>
+</style> 

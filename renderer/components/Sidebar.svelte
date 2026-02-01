@@ -6,6 +6,7 @@
     faUserGraduate,
     faUsers,
     faGear,
+    faBook, 
   } from "@fortawesome/free-solid-svg-icons";
 
   export let open = false;
@@ -18,13 +19,14 @@
   const menuItems = [
     { name: "Dashboard", icon: faHouse },
     { name: "Students", icon: faUserGraduate },
+    { name: "Courses", icon: faBook },
     { name: "Users", icon: faUsers },
     { name: "Settings", icon: faGear },
   ];
 
   function selectPage(itemName) {
-    activePage = itemName; // ✅ update locally
-    dispatch("itemClick", itemName); // send event to parent
+    activePage = itemName; 
+    dispatch("itemClick", itemName); 
   }
 </script>
 
@@ -52,8 +54,7 @@
 </aside>
 
 <style>
-  /* your previous CSS here, unchanged */
-  .sidebar { 
+  .sidebar {
     --sidebar-bg: #0f172a;
     --sidebar-text: #e2e8f0;
     --sidebar-hover: #1e293b;

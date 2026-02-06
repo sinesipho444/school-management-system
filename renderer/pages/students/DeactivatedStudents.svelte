@@ -1,7 +1,11 @@
 <script>
   import { onMount } from "svelte";
   import { FontAwesomeIcon } from "@fortawesome/svelte-fontawesome";
-  import { faEye, faCheck, faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+  import {
+    faEye,
+    faCheck,
+    faArrowLeft,
+  } from "@fortawesome/free-solid-svg-icons";
 
   export let goTo;
 
@@ -34,17 +38,19 @@
   onMount(loadStudents);
 </script>
 
-  <div class="page-header">
-    <h2>Deactivated Students</h2>
-  </div>
 
 <div class="student-page">
   <div class="top-bar">
     <button class="btn secondary" on:click={() => goTo("Students")}>
-    <FontAwesomeIcon icon={faArrowLeft} />
-      Back 
+      <FontAwesomeIcon icon={faArrowLeft} />
+      Back
     </button>
   </div>
+
+  <div class="page-header">
+  <h2>Deactivated Students</h2>
+</div>
+
 
   {#if message}
     <div class="success-message">{message}</div>
@@ -60,7 +66,7 @@
             <th>Surname</th>
             <th>Email</th>
             <th>Actions</th>
-          </tr> 
+          </tr>
         </thead>
 
         <tbody>
@@ -124,26 +130,24 @@
     margin-bottom: 1rem;
   }
 
-
   .student-page {
     padding: 0 4px 24px;
     width: 100%;
   }
 
-  .header-row {
+  /* .header-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
     gap: 16px;
     flex-wrap: wrap;
-  }
+  } */
 
-    .page-header {
-    background: #ffffff;
+  .page-header {
+    background: transparent;
     padding: 1rem 1.25rem;
-    border-radius: 8px;
-    border: 1px solid #e5e7eb;
+    border: none;
     margin-bottom: 1.25rem;
   }
 

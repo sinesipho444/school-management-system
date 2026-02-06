@@ -25,20 +25,18 @@
   onMount(fetchDeactivated);
 </script>
 
-  <div class="page-header">
-    <h2>Deactivated Courses</h2>
-  </div>
 
 <div class="page-wrapper">
   <!-- Back button -->
   <div class="top-bar">
-    <button class="btn secondary" on:click={() => goTo("Courses")}>
+    <button class="back-btn" on:click={() => goTo("Courses")}>
       <FontAwesomeIcon icon={faArrowLeft} />
-      Back 
+      Back
     </button>
   </div>
-
-
+<div class="page-header">
+  <h2>Deactivated Courses</h2>
+</div>
 
   {#if loading}
     <div class="state-text">Loading…</div>
@@ -55,49 +53,57 @@
             <th class="align-right">Action</th>
           </tr>
         </thead>
-<tbody>
-  {#each deactivatedCourses as course}
-    <tr>
-      <td>{course.course_name}</td>
-      <td>{course.duration}</td>
-      <td>R {Number(course.monthly_fee).toFixed(2)}</td>
-      <td class="align-right">
-        <button
-          class="action-btn activate"
-          disabled={activatingId === course.id}
-          on:click={() => activate(course.id)}
-        >
-          <FontAwesomeIcon icon={faCheck} />
-          {activatingId === course.id ? "Activating…" : "Activate"}
-        </button>
-      </td>
-    </tr>
-  {/each}
-</tbody>
-
+        <tbody>
+          {#each deactivatedCourses as course}
+            <tr>
+              <td>{course.course_name}</td>
+              <td>{course.duration}</td>
+              <td>R {Number(course.monthly_fee).toFixed(2)}</td>
+              <td class="align-right">
+                <button
+                  class="action-btn activate"
+                  disabled={activatingId === course.id}
+                  on:click={() => activate(course.id)}
+                >
+                  <FontAwesomeIcon icon={faCheck} />
+                  {activatingId === course.id ? "Activating…" : "Activate"}
+                </button>
+              </td>
+            </tr>
+          {/each}
+        </tbody>
       </table>
     </div>
   {/if}
 </div>
 
 <style>
+  :root {
+    --bg-card: #ffffff;
+    --primary: #f97316;
+    --primary-dark: #c2410c;
+    --accent: #3b82f6;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
   .page-wrapper {
-    padding: 1.5rem;
+    padding-top: 0;
     max-width: 1400px;
     margin: 0 auto;
     font-family: system-ui, sans-serif;
   }
 
   .top-bar {
-    margin-bottom: 1rem;
+    padding: 0;
+  margin: 0rem;
   }
 
   .page-header {
-    background: #ffffff;
-    padding: 1rem 1.25rem;
-    border-radius: 8px;
-    border: 1px solid #e5e7eb;
-    margin-bottom: 1.25rem;
+    background: transparent;
+    padding: 0;
+    border: none;
+    margin-bottom: 2rem;
   }
 
   .page-header h2 {
@@ -108,25 +114,28 @@
     font-family: system-ui, sans-serif;
   }
 
-  .btn {
+  .back-btn {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.55rem 1.1rem;
-    border-radius: 6px;
-    border: none;
-    font-size: 0.9rem;
-    cursor: pointer;
-  }
-
-  .btn.secondary {
     background: transparent;
+    border: none;
     color: #111827;
+    font-size: 0.95rem;
+    font-family: sans-serif;
     font-weight: 600;
+    padding: 0.5rem 1.25rem;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 1rem;
+    transition:
+      background 0.2s,
+      box-shadow 0.2s;
   }
 
-  .btn.secondary:hover {
+  .back-btn:hover {
     background: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   }
 
   .state-text {

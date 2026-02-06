@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow, ipcMain, shell } = require("electron");
 const path = require("path");
 const crypto = require("crypto");
 
@@ -14,6 +14,20 @@ const {
   deactivateCourse,
   activateCourse,
   getDeactivatedCourses,
+  // enrolment
+  getUnenrolledStudents,
+  getCourseStudents,
+  enrollStudent,
+  removeStudentFromCourse,
+  // fees
+  getCoursesWithStudents,
+  getCourseStudentsWithFees,
+  getStudentFeeDetails,
+  recordFeePayment,
+  deleteFeePayment,
+  // PDF generation
+  generateStudentFeeStatementPDF,
+  generateAllStudentsListPDF,
 } = require("./db");
 
 let currentUser = null;
@@ -154,10 +168,10 @@ ipcMain.handle("save-course", async (_, course) => {
 
 ipcMain.handle("update-course", async (_, data) => {
   console.log("📝 update-course called with data:", data);
-  
+
   const c = data.course || {};
   console.log("📝 course object:", c);
-  
+
   const required = ["id", "courseName", "startDate", "endDate", "monthlyFee"];
   for (const f of required) {
     if (!c[f] || c[f].toString().trim() === "") {
@@ -216,11 +230,144 @@ ipcMain.handle("activate-course", async (_, id) => {
 
     if (!Number.isInteger(numericId)) {
       return reject(new Error("Invalid course ID"));
-    } 
+    }
 
     activateCourse(numericId, (err) => {
       if (err) reject(err);
       else resolve({ success: true });
     });
   });
+});
+
+/* ---------------- COURSE-STUDENT ENROLMENT ---------------- */
+
+// All active students not currently enrolled in any active course
+ipcMain.handle("get-unenrolled-students", async () => {
+  return new Promise((resolve, reject) => {
+    getUnenrolledStudents((err, rows) => (err ? reject(err) : resolve(rows)));
+  });
+});
+
+// Students currently enrolled in a specific course
+ipcMain.handle("get-course-students", async (_, courseId) => {
+  return new Promise((resolve, reject) => {
+    getCourseStudents(courseId, (err, rows) =>
+      err ? reject(err) : resolve(rows),
+    );
+  });
+});
+
+// Enrol a student into a course
+ipcMain.handle("enrol-student", async (_, { courseId, studentId }) => {
+  return new Promise((resolve, reject) => {
+    enrollStudent(courseId, studentId, (err, res) =>
+      err ? reject(err) : resolve(res),
+    );
+  });
+});
+
+// Remove a student from a course
+ipcMain.handle(
+  "remove-student-from-course",
+  async (_, { courseId, studentId }) => {
+    return new Promise((resolve, reject) => {
+      removeStudentFromCourse(courseId, studentId, (err, res) =>
+        err ? reject(err) : resolve(res),
+      );
+    });
+  },
+);
+
+/* ---------------- FEES ---------------- */
+
+ipcMain.handle("get-courses-with-students", async () => {
+  return new Promise((resolve, reject) => {
+    getCoursesWithStudents((err, rows) => (err ? reject(err) : resolve(rows)));
+  });
+});
+
+ipcMain.handle("get-course-students-with-fees", async (_, courseId) => {
+  return new Promise((resolve, reject) => {
+    getCourseStudentsWithFees(courseId, (err, rows) =>
+      err ? reject(err) : resolve(rows),
+    );
+  });
+});
+
+ipcMain.handle(
+  "get-student-fee-details",
+  async (_, { studentUuid, courseId }) => {
+    return new Promise((resolve, reject) => {
+      getStudentFeeDetails(studentUuid, courseId, (err, data) =>
+        err ? reject(err) : resolve(data),
+      );
+    });
+  },
+);
+
+ipcMain.handle("record-fee-payment", async (_, paymentData) => {
+  const required = [
+    "studentUuid",
+    "courseId",
+    "feeType",
+    "amount",
+    "reference",
+  ];
+
+  for (const f of required) {
+    if (!paymentData[f] || paymentData[f].toString().trim() === "") {
+      return { success: false, message: `${f} is required` };
+    }
+  }
+
+  return new Promise((resolve, reject) => {
+    recordFeePayment(paymentData, (err, res) =>
+      err ? reject(err) : resolve(res),
+    );
+  });
+});
+
+ipcMain.handle("delete-fee-payment", async (_, paymentId) => {
+  return new Promise((resolve, reject) => {
+    deleteFeePayment(paymentId, (err, res) =>
+      err ? reject(err) : resolve(res),
+    );
+  });
+});
+
+/* ---------------- PDF GENERATION ---------------- */
+ipcMain.handle("generate-fee-pdf", async (_, { studentUuid, courseId }) => {
+  return new Promise((resolve, reject) => {
+    generateStudentFeeStatementPDF(studentUuid, courseId, (err, result) => {
+      if (err) {
+        console.error('PDF generation error:', err);
+        reject(err);
+      } else {
+        resolve(result);
+      }
+    });
+  });
+});
+
+ipcMain.handle("generate-students-list-pdf", async () => {
+  return new Promise((resolve, reject) => {
+    generateAllStudentsListPDF((err, result) => {
+      if (err) {
+        console.error('Students list PDF generation error:', err);
+        reject(err);
+      } else {
+        resolve(result);
+      }
+    });
+  });
+});
+
+ipcMain.handle("open-pdf", async (_, filePath) => {
+  try {
+    await shell.openPath(filePath);
+    return { success: true };
+  } catch (error) {
+    console.error('Error opening PDF:', error);
+    throw error;
+  }
 });

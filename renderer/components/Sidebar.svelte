@@ -6,7 +6,8 @@
     faUserGraduate,
     faUsers,
     faGear,
-    faBook, 
+    faBook,
+    faMoneyBill,
   } from "@fortawesome/free-solid-svg-icons";
 
   export let open = false;
@@ -20,8 +21,9 @@
     { name: "Dashboard", icon: faHouse },
     { name: "Students", icon: faUserGraduate },
     { name: "Courses", icon: faBook },
-    { name: "Users", icon: faUsers },
-    { name: "Settings", icon: faGear },
+    { name: "Fees", icon: faMoneyBill },
+    // { name: "Users", icon: faUsers },
+    // { name: "Settings", icon: faGear },
   ];
 
   function selectPage(itemName) {
@@ -76,7 +78,7 @@
   }
 
   .sidebar.open {
-    width: 240px;
+    width: 100px !important;
     min-width: 197px;
   }
 
@@ -147,6 +149,6 @@
   }
 
   .label {
-    flex: 1;
+    flex: 1; 
   }
 </style>

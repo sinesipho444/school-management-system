@@ -195,7 +195,7 @@
     margin: auto;
     font-family: "Segoe UI", sans-serif;
     color: #111827;
-    background: #f9fafb;
+    background: transparent;
     min-height: 100vh;
   }
 
@@ -212,14 +212,14 @@
     padding: 0.5rem 1.25rem;
     border-radius: 8px;
     cursor: pointer;
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
     transition:
       background 0.2s,
       box-shadow 0.2s;
   }
 
   .back-btn:hover {
-    background: #fff;
+    background: #ffffff;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   }
 

@@ -150,15 +150,17 @@
     error = "";
   }
 </script>
-  <div class="page-header">
-    <h2>Add New Learner</h2>
-  </div>
+ 
 <div class="form-page">
   <div class="top-bar">
     <button class="btn secondary" on:click={() => goTo("Students")}>
     <FontAwesomeIcon icon={faArrowLeft} />
       Back 
     </button>
+  </div>
+  
+ <div class="page-header">
+    <h2>Add New Learner</h2>
   </div>
 
   {#if error}
@@ -468,10 +470,9 @@
   }
 
   .page-header {
-    background: #ffffff;
+    background: transparent;
     padding: 1rem 1.25rem;
-    border-radius: 8px;
-    border: 1px solid #e5e7eb;
+    border: none;
     margin-bottom: 1.25rem;
   }
 
@@ -494,8 +495,8 @@
     font-weight: 600;
     color: #1f2937;
     padding-left: 0.5rem;
-    border-left: 4px solid #ea580c;
     margin-bottom: 2rem;
+    font-family: system-ui, sans-serif;
   }
 
   .btn {

@@ -11,7 +11,7 @@ contextBridge.exposeInMainWorld("api", {
   getStudentById: (id) => ipcRenderer.invoke("get-student-by-id", id),
   saveStudent: (studentData) => ipcRenderer.invoke("save-student", studentData),
   updateStudent: (studentData) =>
-    ipcRenderer.invoke("update-student", studentData), 
+    ipcRenderer.invoke("update-student", studentData),
   deactivateStudent: (id) => ipcRenderer.invoke("deactivate-student", id),
   getDeactivatedStudents: () => ipcRenderer.invoke("get-deactivated-students"),
   activateStudent: (id) => ipcRenderer.invoke("activate-student", id),
@@ -25,4 +25,21 @@ contextBridge.exposeInMainWorld("api", {
   getDeactivatedCourses: () => ipcRenderer.invoke("get-deactivated-courses"),
   activateCourse: (id) => ipcRenderer.invoke("activate-course", id),
 
-}); 
+  /* ---------------- COURSE-STUDENT ENROLMENT ---------------- */
+  getUnenrolledStudents: () => ipcRenderer.invoke("get-unenrolled-students"),
+  getCourseStudents: (courseId) => ipcRenderer.invoke("get-course-students", courseId),
+  enrolStudent: ({ courseId, studentId }) => ipcRenderer.invoke("enrol-student", { courseId, studentId }),
+  removeStudentFromCourse: ({ courseId, studentId }) => ipcRenderer.invoke("remove-student-from-course", { courseId, studentId }),
+
+  /* ---------------- FEES ---------------- */
+  getCoursesWithStudents: () => ipcRenderer.invoke("get-courses-with-students"),
+  getCourseStudentsWithFees: (courseId) => ipcRenderer.invoke("get-course-students-with-fees", courseId),
+  getStudentFeeDetails: ({ studentUuid, courseId }) => ipcRenderer.invoke("get-student-fee-details", { studentUuid, courseId }),
+  recordFeePayment: (paymentData) => ipcRenderer.invoke("record-fee-payment", paymentData),
+  deleteFeePayment: (paymentId) => ipcRenderer.invoke("delete-fee-payment", paymentId),
+
+  /* ---------------- PDF GENERATION ---------------- */
+  generateFeePDF: ({ studentUuid, courseId }) => ipcRenderer.invoke("generate-fee-pdf", { studentUuid, courseId }),
+  generateStudentsListPDF: () => ipcRenderer.invoke("generate-students-list-pdf"),
+  openPDF: (filePath) => ipcRenderer.invoke("open-pdf", filePath),
+});

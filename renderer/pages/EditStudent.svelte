@@ -203,9 +203,7 @@
   }
 </script>
 
-  <div class="page-header">
-    <h2>Edit Learner</h2>
-  </div>
+
 <!-- FORM -->
 <div class="form-page">
 
@@ -213,7 +211,9 @@
     <FontAwesomeIcon icon={faArrowLeft} /> Back
   </button>
 
-
+  <div class="page-header">
+    <h2>Edit Learner</h2>
+  </div>
 
   {#if loading}
     <p class="hint">Loading learner data...</p>
@@ -345,6 +345,15 @@
 </div>
 
 <style>
+  :root {
+    --bg-card: #ffffff;
+    --primary: #f97316;
+    --primary-dark: #c2410c;
+    --accent: #3b82f6;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
   /* Keep all your styles as-is from your original code */
   .form-page {
     padding: 2rem 1rem;
@@ -352,10 +361,9 @@
     margin: 0 auto;
   }
   .page-header {
-    background: #ffffff;
+    background: transparent;
     padding: 1rem 1.25rem;
-    border-radius: 8px;
-    border: 1px solid #e5e7eb;
+    border: none;
     margin-bottom: 1.25rem;
   }
 
@@ -373,17 +381,32 @@
     gap: 0.5rem;
     background: transparent;
     border: none;
-    font-weight: 400;
-    font-size: 1.1rem;
+    color: #111827;
+    font-size: 0.95rem;
+    font-family: sans-serif;
+    font-weight: 600;
     padding: 0.5rem 1.25rem;
     border-radius: 8px;
     cursor: pointer;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
+    transition:
+      background 0.2s,
+      box-shadow 0.2s;
   }
+
   .back-btn:hover {
-    background: #fff;
+    background: #ffffff;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   }
+
+.field label {
+  font-weight: 500;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-family: system-ui, sans-serif;
+}
+
+
   .form-section {
     background: #fff;
     padding: 2rem;
@@ -393,14 +416,7 @@
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   }
 
-  label {
-    font-family: system-ui, sans-serif;
-    font-weight: 600;
-  }
 
-  h1 {
-    font-family: system-ui, sans-serif;
-  }
 
   h2 {
     margin: 0 0 1.6rem;

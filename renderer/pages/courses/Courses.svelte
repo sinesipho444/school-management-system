@@ -11,24 +11,35 @@
 
   export let goTo;
 
-  let courses = []; 
+  let courses = [];
   let loading = true;
+  let message = "";
 
   // helper to format dates with month names (date only, no time)
   const formatDateOnly = (dateStr) => {
     if (!dateStr || dateStr === "—" || dateStr === "") return "—";
-    
+
     try {
       const date = new Date(dateStr);
       const months = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December"
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
       ];
-      
+
       const day = date.getDate();
       const month = months[date.getMonth()];
       const year = date.getFullYear();
-      
+
       return `${day} ${month} ${year}`;
     } catch (e) {
       return dateStr;
@@ -43,8 +54,15 @@
 
   async function deactivate(id) {
     if (!confirm("Are you sure you want to deactivate this course?")) return;
-    await window.api.deactivateCourse(id);
-    fetchCourses();
+
+    try {
+      await window.api.deactivateCourse(id);
+      message = "Course deactivated successfully";
+      setTimeout(() => (message = ""), 3000);
+      await fetchCourses();
+    } catch (err) {
+      console.error("Failed to deactivate course:", err);
+    }
   }
 
   function handleView(course) {
@@ -56,6 +74,24 @@
   }
 
   onMount(fetchCourses);
+
+  let searchQuery = "";
+
+  // Filtered + sorted courses (stays alphabetical after search)
+  $: filteredCourses = courses
+    .filter((course) => {
+      if (!searchQuery.trim()) return true;
+      const query = searchQuery.toLowerCase();
+      return (
+        (course.course_name || "").toLowerCase().includes(query) ||
+        (course.duration || "").toLowerCase().includes(query)
+      );
+    })
+    .sort((a, b) => {
+      const nameA = (a.course_name || "").toLowerCase();
+      const nameB = (b.course_name || "").toLowerCase();
+      return nameA.localeCompare(nameB);
+    });
 </script>
 
 <div class="header-container">
@@ -73,6 +109,22 @@
     </div>
   </div>
 
+  {#if message}
+    <div class="message success">{message}</div>
+  {/if}
+
+  <!-- Search bar (only shows when there are courses) -->
+  {#if !loading && courses.length > 0}
+    <div class="search-wrapper">
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by programme name or duration..."
+        bind:value={searchQuery}
+      />
+    </div>
+  {/if}
+
   {#if loading}
     <p class="loading">Loading courses…</p>
   {:else if courses.length === 0}
@@ -81,20 +133,19 @@
     <div class="table-container">
       <table>
         <thead>
-  <tr>
-    <th>Programme Name</th>
-    <th>Duration</th>
-    <th>Monthly Fee</th>
-    <th>Actions</th>
-  </tr>
-</thead>
-
+          <tr>
+            <th>Programme Name</th>
+            <th>Duration</th>
+            <th>Monthly Fee</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
         <tbody>
-  {#each courses as course}
-    <tr>
-      <td>{course.course_name}</td>
-      <td>{course.duration}</td>
-      <td>R {Number(course.monthly_fee).toFixed(2)}</td>
+          {#each filteredCourses as course}
+            <tr>
+              <td>{course.course_name}</td>
+              <td>{course.duration}</td>
+              <td>R {Number(course.monthly_fee).toFixed(2)}</td>
               <td class="actions">
                 <button
                   class="action view"
@@ -136,13 +187,12 @@
 
   .header-container {
     width: 100%;
-    background: white;
-    padding: 1rem 1.25rem;
+    background: transparent;
+    padding: 0;
     margin-top: 0 !important;
     margin-left: 0 !important;
     margin-bottom: 0.75rem;
     border-radius: 0px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   }
 
   h2 {
@@ -192,6 +242,36 @@
   }
   .btn.secondary:hover {
     background: #4b5563;
+  }
+
+  /* Success message */
+  .message.success {
+    background: #ecfdf5;
+    color: #065f46;
+    padding: 0.8rem 1.2rem;
+    border-radius: 6px;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Search bar */
+  .search-wrapper {
+    margin-bottom: 1.5rem;
+  }
+
+  .search-input {
+    width: 60%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: system-ui, sans-serif;
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: #ea580c;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
   }
 
   .loading,

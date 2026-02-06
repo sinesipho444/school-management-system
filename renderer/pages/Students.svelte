@@ -6,6 +6,7 @@
     faEye,
     faEdit,
     faTrash,
+    faFilePdf,
   } from "@fortawesome/free-solid-svg-icons";
 
   export let goTo;
@@ -13,10 +14,21 @@
   let students = [];
   let loading = true;
   let message = "";
+  let generatingPDF = false;
+  let pdfError = "";
 
   async function loadStudents() {
     try {
       students = await window.api.getStudents();
+      // Sort alphabetically by surname, then by name
+      students = students.sort((a, b) => {
+        const surnameA = (a.surname || "").toLowerCase();
+        const surnameB = (b.surname || "").toLowerCase();
+        if (surnameA !== surnameB) return surnameA.localeCompare(surnameB);
+        const nameA = (a.name || "").toLowerCase();
+        const nameB = (b.name || "").toLowerCase();
+        return nameA.localeCompare(nameB);
+      });
     } catch (err) {
       console.error("Failed to load students:", err);
     } finally {
@@ -39,38 +51,108 @@
 
     try {
       await window.api.deactivateStudent(student.id);
-      students = students.filter((s) => s.id !== student.id);
+      // Remove from list and re-sort (optional but keeps order)
+      students = students
+        .filter((s) => s.id !== student.id)
+        .sort((a, b) => {
+          const surnameA = (a.surname || "").toLowerCase();
+          const surnameB = (b.surname || "").toLowerCase();
+          if (surnameA !== surnameB) return surnameA.localeCompare(surnameB);
+          const nameA = (a.name || "").toLowerCase();
+          const nameB = (b.name || "").toLowerCase();
+          return nameA.localeCompare(nameB);
+        });
       message = "Student deactivated successfully";
       setTimeout(() => (message = ""), 3000);
     } catch (err) {
       console.error("Failed to deactivate student:", err);
     }
   }
+
+  async function handleDownloadPDF() {
+    generatingPDF = true;
+    pdfError = "";
+    try {
+      const result = await window.api.generateStudentsListPDF();
+      if (!result?.path) throw new Error("PDF generation failed");
+      await window.api.openPDF(result.path);
+    } catch (e) {
+      pdfError = e.message || "Failed to generate PDF";
+      setTimeout(() => (pdfError = ""), 5000);
+    } finally {
+      generatingPDF = false;
+    }
+  }
+
+  let searchQuery = "";
+
+  // Filtered + sorted list (search works on the sorted version)
+  $: filteredStudents = students
+    .filter((student) => {
+      if (!searchQuery.trim()) return true;
+      const query = searchQuery.toLowerCase();
+      return (
+        (student.student_number || "").toLowerCase().includes(query) ||
+        (student.name || "").toLowerCase().includes(query) ||
+        (student.surname || "").toLowerCase().includes(query) ||
+        (student.email || "").toLowerCase().includes(query)
+      );
+    })
+    // Keep alphabetical order after filtering
+    .sort((a, b) => {
+      const surnameA = (a.surname || "").toLowerCase();
+      const surnameB = (b.surname || "").toLowerCase();
+      if (surnameA !== surnameB) return surnameA.localeCompare(surnameB);
+      const nameA = (a.name || "").toLowerCase();
+      const nameB = (b.name || "").toLowerCase();
+      return nameA.localeCompare(nameB);
+    });
 </script>
 
-<div class="header-container">
+<!-- The rest of your HTML stays the same, including the table -->
+<div class="header-container header">
   <h2>Students</h2>
 </div>
 <div class="student-page">
-  <!-- White background container for the title -->
+  {#if pdfError}
+    <div class="pdf-error-banner"><strong>PDF Error:</strong> {pdfError}</div>
+  {/if}
 
-  <!-- Right-aligned buttons container (no background) -->
   <div class="actions-wrapper">
     <div class="actions">
       <button class="btn primary" on:click={() => goTo("AddStudent")}>
         <FontAwesomeIcon icon={faPlus} /> Add Student
       </button>
+      
       <button
-        class="btn secondary"
-        on:click={() => goTo("DeactivatedStudents")}
+        class="btn pdf"
+        on:click={handleDownloadPDF}
+        disabled={generatingPDF || students.length === 0}
       >
+        <FontAwesomeIcon icon={faFilePdf} />
+        {generatingPDF ? "Generating..." : "Download List PDF"}
+      </button>
+
+      <button class="btn secondary" on:click={() => goTo("DeactivatedStudents")}>
         <FontAwesomeIcon icon={faEye} /> View Deactivated
       </button>
+      
     </div>
   </div>
 
   {#if message}
     <div class="message success">{message}</div>
+  {/if}
+
+  {#if !loading && students.length > 0}
+    <div class="search-wrapper">
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search by student number, name, surname, or email..."
+        bind:value={searchQuery}
+      />
+    </div>
   {/if}
 
   {#if loading}
@@ -82,33 +164,25 @@
       <table>
         <thead>
           <tr>
-            <th>Student No</th>
-            <th>First Name</th>
             <th>Surname</th>
+            <th>First Name</th>
+            <th>Student No</th>
             <th>Email</th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          {#each students as student (student.id)}
+          {#each filteredStudents as student (student.id)}
             <tr>
-              <td>{student.student_number || "—"}</td>
-              <td>{student.name || "—"}</td>
               <td>{student.surname || "—"}</td>
+              <td>{student.name || "—"}</td>
+              <td>{student.student_number || "—"}</td>
               <td>{student.email || "—"}</td>
               <td class="actions">
-                <button
-                  class="action view"
-                  title="View"
-                  on:click={() => handleView(student)}
-                >
+                <button class="action view" title="View" on:click={() => handleView(student)}>
                   <FontAwesomeIcon icon={faEye} /> View
                 </button>
-                <button
-                  class="action edit"
-                  title="Edit"
-                  on:click={() => handleEdit(student)}
-                >
+                <button class="action edit" title="Edit" on:click={() => handleEdit(student)}>
                   <FontAwesomeIcon icon={faEdit} /> Edit
                 </button>
                 <button
@@ -137,21 +211,30 @@
 
   .header-container {
     width: 100%;
-    background: white;
-    padding: 1rem 1.25rem;
+    background: transparent;
+    padding: 0;
     margin-top: 0 !important;
     margin-left: 0 !important;
     margin-bottom: 0.75rem;
     border-radius: 0px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   }
 
-  h2 {
+  h2 { 
     margin: 0;
     font-size: 1.6rem;
     font-weight: 600;
     color: #1f2937;
     font-family: system-ui, sans-serif;
+  }
+
+  .pdf-error-banner {
+    background: #fee2e2;
+    border-left: 4px solid #dc2626;
+    color: #991b1b;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
   }
 
   .actions-wrapper {
@@ -163,7 +246,27 @@
     display: inline-flex;
     gap: 0.75rem;
     flex-wrap: wrap;
-    justify-content: flex-end; /* extra safety */
+    justify-content: flex-end;
+  }
+
+  .search-wrapper {
+    margin-bottom: 1.5rem;
+  }
+
+  .search-input {
+    width: 60%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-family: system-ui, sans-serif;
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: #ea580c;
+    box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1);
   }
 
   .btn {
@@ -195,7 +298,18 @@
     background: #4b5563;
   }
 
-  /* Rest of styles unchanged */
+  .btn.pdf {
+    background: #dc2626;
+    color: white;
+  }
+  .btn.pdf:hover:not(:disabled) {
+    background: #b91c1c;
+  }
+  .btn.pdf:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+  }
+
   .message.success {
     background: #ecfdf5;
     color: #065f46;

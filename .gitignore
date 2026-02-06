@@ -137,3 +137,7 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+renderer/bundle.js
+renderer/bundle.js.map
+renderer/bundle.css

@@ -15,9 +15,14 @@
   /* Courses */
   import Courses from "./pages/courses/Courses.svelte";
   import AddCourse from "./pages/courses/AddCourse.svelte";
-  import EditCourse from "./pages/courses/EditCourse.svelte";
+  import EditCourse from "./pages/courses/Editcourse.svelte";
   import CourseDetail from "./pages/courses/CourseDetail.svelte";
   import DeactivatedCourses from "./pages/courses/DeactivatedCourses.svelte";
+
+  /* Fees */
+  import Fees from "./pages/fees/Fees.svelte";
+  import StudentCourseFees from "./pages/fees/StudentCourseFees.svelte";
+  import ViewStudentFee from "./pages/fees/ViewStudentFee.svelte";
 
   let loggedIn = false;
   let user = null;
@@ -83,6 +88,18 @@
       <CourseDetail courseId={pageProps.id} {goTo} />
     {:else if currentPage === "DeactivatedCourses"}
       <DeactivatedCourses {goTo} />
+
+      <!-- Fees -->
+    {:else if currentPage === "Fees"}
+      <Fees {goTo} />
+    {:else if currentPage === "StudentCourseFees"}
+      <StudentCourseFees courseId={pageProps.courseId} {goTo} />
+    {:else if currentPage === "ViewStudentFee"}
+      <ViewStudentFee 
+        studentUuid={pageProps.studentUuid} 
+        courseId={pageProps.courseId} 
+        {goTo} 
+      />
     {/if}
   </Layout>
 {/if}

@@ -49,8 +49,11 @@
   }
 </script>
 
+ <div class="page-header">
+    <h2>Add New Course</h2>
+</div>
+
 <div class="form-page">
-  <h1>Add New Course</h1>
 
   <button class="back-btn" on:click={() => goTo("Courses")}>
     <FontAwesomeIcon icon={faArrowLeft} /> Back
@@ -123,7 +126,7 @@
 <style>
   :root {
     --bg-card: #ffffff;
-    --primary: #ea580c;
+    --primary: #f97316;
     --primary-dark: #c2410c;
     --accent: #3b82f6;
     --text: #0f172a;
@@ -138,12 +141,28 @@
     font-family: system-ui, sans-serif;
   }
 
-  h1 {
+  /* h1 {
     font-family: system-ui, sans-serif;
     color: var(--text);
     font-size: 1.8rem;
     font-weight: 600;
     margin-bottom: 1rem;
+  } */
+
+     .page-header {
+    background: #ffffff;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 1.25rem;
+  }
+
+  .page-header h2 {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #111827;
+    font-family: system-ui, sans-serif;
   }
 
   .back-btn {
@@ -152,17 +171,21 @@
     gap: 0.5rem;
     background: transparent;
     border: none;
-    color: #020617;
+    color: #111827;
+    font-size: 0.95rem;
+    font-family: sans-serif;
     font-weight: 600;
-    font-size: 1.1rem;
     padding: 0.5rem 1.25rem;
     border-radius: 8px;
     cursor: pointer;
-    margin-bottom: 1.5rem;
-    transition: all 0.2s ease;
+    margin-bottom: 1rem;
+    transition:
+      background 0.2s,
+      box-shadow 0.2s;
   }
+
   .back-btn:hover {
-    background: #fff;
+    background: #ffffff;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   }
 
@@ -188,7 +211,7 @@
   }
 
   .error-hint {
-    color: #dc2626;
+    color: #f97316;
     background: #fee2e2;
     padding: 0.8rem 1.2rem;
     border-radius: 6px;
@@ -255,7 +278,7 @@
     transition: background 0.2s ease;
   }
   .save:hover {
-    background: var(--primary-dark);
+    background: var(--primary);
   }
   .save:disabled {
     opacity: 0.6;

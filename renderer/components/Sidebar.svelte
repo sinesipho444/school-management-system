@@ -34,7 +34,7 @@
 
 <aside class="sidebar" class:open>
   <div class="logo-wrapper">
-    <img src="./assets/top_logo.png" alt="Mbowa Admin" class="logo" />
+    <img src="./assets/logo.png" alt="Mbowa Admin" class="logo" />
   </div>
 
   <nav class="sidebar-nav">

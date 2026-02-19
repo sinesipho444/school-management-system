@@ -27,19 +27,33 @@ contextBridge.exposeInMainWorld("api", {
 
   /* ---------------- COURSE-STUDENT ENROLMENT ---------------- */
   getUnenrolledStudents: () => ipcRenderer.invoke("get-unenrolled-students"),
-  getCourseStudents: (courseId) => ipcRenderer.invoke("get-course-students", courseId),
-  enrolStudent: ({ courseId, studentId }) => ipcRenderer.invoke("enrol-student", { courseId, studentId }),
-  removeStudentFromCourse: ({ courseId, studentId }) => ipcRenderer.invoke("remove-student-from-course", { courseId, studentId }),
+  getCourseStudents: (courseId) =>
+    ipcRenderer.invoke("get-course-students", courseId),
+  enrolStudent: ({ courseId, studentId }) =>
+    ipcRenderer.invoke("enrol-student", { courseId, studentId }),
+  removeStudentFromCourse: ({ courseId, studentId }) =>
+    ipcRenderer.invoke("remove-student-from-course", { courseId, studentId }),
 
   /* ---------------- FEES ---------------- */
   getCoursesWithStudents: () => ipcRenderer.invoke("get-courses-with-students"),
-  getCourseStudentsWithFees: (courseId) => ipcRenderer.invoke("get-course-students-with-fees", courseId),
-  getStudentFeeDetails: ({ studentUuid, courseId }) => ipcRenderer.invoke("get-student-fee-details", { studentUuid, courseId }),
-  recordFeePayment: (paymentData) => ipcRenderer.invoke("record-fee-payment", paymentData),
-  deleteFeePayment: (paymentId) => ipcRenderer.invoke("delete-fee-payment", paymentId),
+  getCourseStudentsWithFees: (courseId) =>
+    ipcRenderer.invoke("get-course-students-with-fees", courseId),
+  getStudentFeeDetails: ({ studentUuid, courseId }) =>
+    ipcRenderer.invoke("get-student-fee-details", { studentUuid, courseId }),
+  recordFeePayment: (paymentData) =>
+    ipcRenderer.invoke("record-fee-payment", paymentData),
+  deleteFeePayment: (paymentId) =>
+    ipcRenderer.invoke("delete-fee-payment", paymentId),
 
-  /* ---------------- PDF GENERATION ---------------- */
-  generateFeePDF: ({ studentUuid, courseId }) => ipcRenderer.invoke("generate-fee-pdf", { studentUuid, courseId }),
-  generateStudentsListPDF: () => ipcRenderer.invoke("generate-students-list-pdf"),
+/* ---------------- PDF GENERATION ---------------- */
+  generateFeePDF: ({ studentUuid, courseId }) =>
+    ipcRenderer.invoke("generate-fee-pdf", { studentUuid, courseId }),
+  generateStudentsListPDF: () =>
+    ipcRenderer.invoke("generate-students-list-pdf"),
+  generateQuotationPDF: ({ studentId, courseId, notes, registrationFee, adminFee }) =>
+    ipcRenderer.invoke("generate-quotation-pdf", { studentId, courseId, notes, registrationFee, adminFee }),
   openPDF: (filePath) => ipcRenderer.invoke("open-pdf", filePath),
+  generateQuotationInvoicePDF: (invoiceData) =>
+    ipcRenderer.invoke("generate-quotation-invoice-pdf", invoiceData),
 });
+

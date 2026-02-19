@@ -7,6 +7,8 @@
     faTrash,
     faFilePdf,
     faDownload,
+    faChevronLeft,
+    faChevronRight,
   } from "@fortawesome/free-solid-svg-icons";
 
   export let studentUuid;
@@ -39,6 +41,10 @@
   let deleteConfirmText = "";
   let deleting = false;
   let deleteError = "";
+
+  // Pagination state for payment history
+  let currentPage = 1;
+  let itemsPerPage = 10;
 
   const feeTypes = ["Registration Fee", "Administration Fee", "Monthly Fee"];
 
@@ -111,6 +117,8 @@
     error = "";
     try {
       data = await window.api.getStudentFeeDetails({ studentUuid, courseId });
+      // Reset to page 1 whenever data reloads
+      currentPage = 1;
     } catch (e) {
       console.error("Failed to load fee details:", e);
       error = "Failed to load fee details";
@@ -150,10 +158,8 @@
       amount = "";
       reference = "";
 
-      // Reload data to show new payment
       await loadData();
 
-      // Clear success message after 3 seconds
       setTimeout(() => {
         saveSuccess = false;
       }, 3000);
@@ -171,9 +177,8 @@
 
     try {
       const result = await window.api.generateFeePDF({ studentUuid, courseId });
-      
+
       if (result && result.path) {
-        // Open the PDF
         await window.api.openPDF(result.path);
       } else {
         throw new Error("PDF generation failed");
@@ -181,8 +186,7 @@
     } catch (e) {
       console.error("Failed to generate PDF:", e);
       pdfError = e.message || "Failed to generate PDF. Please try again.";
-      
-      // Clear error after 5 seconds
+
       setTimeout(() => {
         pdfError = "";
       }, 5000);
@@ -216,11 +220,7 @@
 
     try {
       await window.api.deleteFeePayment(paymentToDelete.id);
-
-      // Reload data to reflect deletion
       await loadData();
-
-      // Close modal
       closeDeleteModal();
     } catch (e) {
       console.error("Failed to delete payment:", e);
@@ -239,11 +239,33 @@
       data.studentData.end_date,
     );
 
-    // Only count Monthly Fee payments towards the total
     totalPaid = data.payments
       .filter((p) => p.fee_type === "Monthly Fee")
       .reduce((sum, p) => sum + p.amount, 0);
     remaining = totalFee - totalPaid;
+  }
+
+  // Pagination calculations for payment history
+  $: payments = data ? data.payments : [];
+  $: totalPages = Math.ceil(payments.length / itemsPerPage);
+  $: startIndex = (currentPage - 1) * itemsPerPage;
+  $: endIndex = startIndex + itemsPerPage;
+  $: paginatedPayments = payments.slice(startIndex, endIndex);
+  $: showingStart = payments.length === 0 ? 0 : startIndex + 1;
+  $: showingEnd = Math.min(endIndex, payments.length);
+
+  function goToPage(page) {
+    if (page >= 1 && page <= totalPages) {
+      currentPage = page;
+    }
+  }
+
+  function previousPage() {
+    if (currentPage > 1) currentPage--;
+  }
+
+  function nextPage() {
+    if (currentPage < totalPages) currentPage++;
   }
 </script>
 
@@ -271,7 +293,8 @@
 
   {#if pdfError}
     <div class="pdf-error-banner">
-      <strong>PDF Error:</strong> {pdfError}
+      <strong>PDF Error:</strong>
+      {pdfError}
     </div>
   {/if}
 
@@ -311,7 +334,7 @@
         <!-- Payment History Table -->
         <div class="table-card">
           <h3>Payment History</h3>
-          {#if data.payments.length === 0}
+          {#if payments.length === 0}
             <p class="empty-text">No payments recorded yet</p>
           {:else}
             <table class="payments-table">
@@ -325,7 +348,7 @@
                 </tr>
               </thead>
               <tbody>
-                {#each data.payments as payment}
+                {#each paginatedPayments as payment}
                   <tr>
                     <td>{formatDate(payment.payment_date)}</td>
                     <td
@@ -347,6 +370,61 @@
                 {/each}
               </tbody>
             </table>
+
+            <!-- Pagination Controls - Only show if more than 10 payments -->
+            {#if payments.length > 10}
+              <div class="pagination-container">
+                <div class="pagination-info">
+                  Showing {showingStart} to {showingEnd} of {payments.length} payments
+                </div>
+
+                <div class="pagination-controls">
+                  <button
+                    class="page-btn"
+                    on:click={previousPage}
+                    disabled={currentPage === 1}
+                  >
+                    <FontAwesomeIcon icon={faChevronLeft} />
+                  </button>
+
+                  {#each Array(totalPages) as _, i}
+                    {#if totalPages <= 7 || i === 0 || i === totalPages - 1 || (i >= currentPage - 2 && i <= currentPage + 1)}
+                      <button
+                        class="page-btn"
+                        class:active={currentPage === i + 1}
+                        on:click={() => goToPage(i + 1)}
+                      >
+                        {i + 1}
+                      </button>
+                    {:else if i === currentPage - 3 || i === currentPage + 2}
+                      <span class="page-dots">...</span>
+                    {/if}
+                  {/each}
+
+                  <button
+                    class="page-btn"
+                    on:click={nextPage}
+                    disabled={currentPage === totalPages}
+                  >
+                    <FontAwesomeIcon icon={faChevronRight} />
+                  </button>
+                </div>
+
+                <div class="per-page-selector">
+                  <label for="itemsPerPage">Per page:</label>
+                  <select
+                    id="itemsPerPage"
+                    bind:value={itemsPerPage}
+                    on:change={() => (currentPage = 1)}
+                  >
+                    <option value={10}>10</option>
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                    <option value={100}>100</option>
+                  </select>
+                </div>
+              </div>
+            {/if}
           {/if}
         </div>
       </div>
@@ -424,9 +502,14 @@
     aria-modal="true"
     aria-labelledby="modal-title"
     on:click={closeDeleteModal}
-    on:keydown={(e) => e.key === 'Escape' && closeDeleteModal()}
+    on:keydown={(e) => e.key === "Escape" && closeDeleteModal()}
   >
-    <div class="modal-content" on:click|stopPropagation on:keydown|stopPropagation role="document">
+    <div
+      class="modal-content"
+      on:click|stopPropagation
+      on:keydown|stopPropagation
+      role="document"
+    >
       <h3 id="modal-title">Delete Payment</h3>
 
       <div class="modal-body">
@@ -758,6 +841,105 @@
     transform: translateY(-1px);
   }
 
+  /* Pagination Styles */
+  .pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0 0 0;
+    border-top: 1px solid #f3f4f6;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .pagination-info {
+    color: #6b7280;
+    font-size: 0.88rem;
+  }
+
+  .pagination-controls {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .page-btn {
+    padding: 0.4rem 0.65rem;
+    border: 1px solid #d1d5db;
+    background: white;
+    color: #374151;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    min-width: 32px;
+    transition: all 0.2s;
+  }
+
+  .page-btn:hover:not(:disabled) {
+    background: #f3f4f6;
+    border-color: #9ca3af;
+  }
+
+  .page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .page-btn.active {
+    background: #ea580c;
+    color: white;
+    border-color: #ea580c;
+  }
+
+  .page-dots {
+    padding: 0 0.2rem;
+    color: #9ca3af;
+    font-size: 0.85rem;
+  }
+
+  .per-page-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .per-page-selector label {
+    font-size: 0.88rem;
+    color: #6b7280;
+  }
+
+  .per-page-selector select {
+    padding: 0.35rem 0.5rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    background: white;
+  }
+
+  .per-page-selector select:focus {
+    outline: none;
+    border-color: #ea580c;
+  }
+
+  @media (max-width: 768px) {
+    .pagination-container {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .pagination-controls {
+      justify-content: center;
+    }
+
+    .pagination-info,
+    .per-page-selector {
+      text-align: center;
+      justify-content: center;
+    }
+  }
+
   /* Modal Styles */
   .modal-overlay {
     position: fixed;
@@ -942,7 +1124,7 @@
     position: sticky;
     top: 2rem;
     align-self: start;
-  } 
+  }
 
   .form-card {
     background: #fff;

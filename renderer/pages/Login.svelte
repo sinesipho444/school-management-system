@@ -1,5 +1,7 @@
 <script>
   import { createEventDispatcher } from "svelte";
+  import logo from "../assets/logo.png";
+  import reception from "../assets/reception.jpg";
 
   const dispatch = createEventDispatcher();
 
@@ -30,10 +32,10 @@
   }
 </script>
 
-<div class="login-page">
+<div class="login-page" style="background-image: url({reception});">
   <div class="card">
     <div class="logo">
-      <img src="./assets/top_logo.png" alt="Mbowa Admin" />
+      <img src={logo} alt="Mbowa Admin" />
     </div>
 
     <input bind:value={username} placeholder="Username" />
@@ -74,8 +76,6 @@
     align-items: center;
     height: 100vh;
 
-    /* Background image */
-    background-image: url("./assets/reception.jpg");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -131,13 +131,13 @@
     margin-bottom: 16px;
     border-radius: 12px;
 
-    border: none; /* remove harsh border */
+    border: none;
     font-size: 16px;
 
     background: var(--text-light);
     color: var(--input-bg);
 
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); /* subtle structure */
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
     transition:
       box-shadow 0.25s ease,
       transform 0.15s ease;
@@ -148,7 +148,7 @@
 
     box-shadow:
       0 0 0 2px rgba(243, 89, 15, 0.45),
-      /* glow using #f3590f */ 0 6px 20px rgba(0, 0, 0, 0.25);
+      0 6px 20px rgba(0, 0, 0, 0.25);
 
     transform: translateY(-1px);
   }

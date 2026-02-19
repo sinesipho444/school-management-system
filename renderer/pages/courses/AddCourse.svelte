@@ -4,17 +4,17 @@
 
   export let goTo;
 
-  // Course fields
   let courseName = "";
   let startDate = "";
   let endDate = "";
   let monthlyFee = "";
+  let registrationFee = "";
 
   let saving = false;
   let error = "";
 
   async function save() {
-    if (!courseName || !startDate || !endDate || !monthlyFee) {
+    if (!courseName || !startDate || !endDate || !monthlyFee || !registrationFee) {
       error = "All fields are required.";
       return;
     }
@@ -28,6 +28,7 @@
         startDate,
         endDate,
         monthlyFee,
+        registrationFee,
       });
 
       alert("Course saved successfully ✓");
@@ -45,16 +46,16 @@
     startDate = "";
     endDate = "";
     monthlyFee = "";
+    registrationFee = "";
     error = "";
   }
 </script>
 
- <div class="page-header">
-    <h2>Add New Course</h2>
+<div class="page-header">
+  <h2>Add New Course</h2>
 </div>
 
 <div class="form-page">
-
   <button class="back-btn" on:click={() => goTo("Courses")}>
     <FontAwesomeIcon icon={faArrowLeft} /> Back
   </button>
@@ -64,10 +65,10 @@
   {/if}
 
   <form on:submit|preventDefault={save}>
-    <!-- Course Information Section -->
     <section class="form-section">
       <h2>Course Information</h2>
       <div class="form-grid">
+
         <div class="field full-width">
           <label for="courseName">Course Name</label>
           <input
@@ -81,35 +82,40 @@
 
         <div class="field">
           <label for="startDate">Start Date</label>
-          <input
-            id="startDate"
-            type="date"
-            bind:value={startDate}
-            required
-          />
+          <input id="startDate" type="date" bind:value={startDate} required />
         </div>
 
         <div class="field">
           <label for="endDate">End Date</label>
-          <input
-            id="endDate"
-            type="date"
-            bind:value={endDate}
-            required
-          />
+          <input id="endDate" type="date" bind:value={endDate} required />
         </div>
 
-        <div class="field full-width">
-          <label for="monthlyFee">Monthly Fee</label>
+        <div class="field">
+          <label for="monthlyFee">Monthly Fee (R)</label>
           <input
             id="monthlyFee"
             type="number"
             step="0.01"
+            min="0"
             placeholder="0.00"
             bind:value={monthlyFee}
             required
           />
         </div>
+
+        <div class="field">
+          <label for="registrationFee">Registration Fee (R)</label>
+          <input
+            id="registrationFee"
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder="0.00"
+            bind:value={registrationFee}
+            required
+          />
+        </div>
+
       </div>
     </section>
 
@@ -128,9 +134,7 @@
     --bg-card: #ffffff;
     --primary: #f97316;
     --primary-dark: #c2410c;
-    --accent: #3b82f6;
     --text: #0f172a;
-    --muted: #64748b;
     --border: #e2e8f0;
   }
 
@@ -141,19 +145,11 @@
     font-family: system-ui, sans-serif;
   }
 
-  /* h1 {
-    font-family: system-ui, sans-serif;
-    color: var(--text);
-    font-size: 1.8rem;
-    font-weight: 600;
-    margin-bottom: 1rem;
-  } */
-
-     .page-header {
-    background: #ffffff;
+  .page-header {
+    background: transparent;
     padding: 1rem 1.25rem;
     border-radius: 8px;
-    border: 1px solid #e5e7eb;
+    border: none;
     margin-bottom: 1.25rem;
   }
 
@@ -179,11 +175,8 @@
     border-radius: 8px;
     cursor: pointer;
     margin-bottom: 1rem;
-    transition:
-      background 0.2s,
-      box-shadow 0.2s;
+    transition: background 0.2s, box-shadow 0.2s;
   }
-
   .back-btn:hover {
     background: #ffffff;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
@@ -205,11 +198,7 @@
     font-weight: 600;
   }
 
-  .hint {
-    font-size: 0.95rem;
-    margin: -0.8rem 0 1.6rem 0;
-  }
-
+  .hint { font-size: 0.95rem; margin: -0.8rem 0 1.6rem 0; }
   .error-hint {
     color: #f97316;
     background: #fee2e2;
@@ -229,10 +218,7 @@
     gap: 0.45rem;
     flex: 1 1 45%;
   }
-
-  .field.full-width {
-    flex: 1 1 100%;
-  }
+  .field.full-width { flex: 1 1 100%; }
 
   label {
     font-weight: 500;
@@ -249,7 +235,6 @@
     box-sizing: border-box;
     transition: all 0.2s ease;
   }
-
   input:focus {
     outline: none;
     border-color: var(--primary);
@@ -276,14 +261,10 @@
     align-items: center;
     gap: 0.5rem;
     transition: background 0.2s ease;
+    font-family: system-ui, sans-serif;
   }
-  .save:hover {
-    background: var(--primary);
-  }
-  .save:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
+  .save:hover { background: #c2410c; }
+  .save:disabled { opacity: 0.6; cursor: not-allowed; }
 
   .clear {
     background: #e2e8f0;
@@ -295,20 +276,13 @@
     cursor: pointer;
     font-size: 1.05rem;
     transition: background 0.2s ease;
+    font-family: system-ui, sans-serif;
   }
-  .clear:hover {
-    background: #cbd5e1;
-  }
+  .clear:hover { background: #cbd5e1; }
 
   @media (max-width: 720px) {
-    .form-grid {
-      flex-direction: column;
-    }
-    .form-section {
-      padding: 1.6rem;
-    }
-    .actions {
-      flex-direction: column;
-    }
+    .form-grid { flex-direction: column; }
+    .form-section { padding: 1.6rem; }
+    .actions { flex-direction: column; }
   }
 </style>

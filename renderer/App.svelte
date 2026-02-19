@@ -23,6 +23,8 @@
   import Fees from "./pages/fees/Fees.svelte";
   import StudentCourseFees from "./pages/fees/StudentCourseFees.svelte";
   import ViewStudentFee from "./pages/fees/ViewStudentFee.svelte";
+  import Quotation from "./pages/fees/Quotation.svelte";
+  import QuotationInvoice from "./pages/fees/QuotationInvoice.svelte";
 
   let loggedIn = false;
   let user = null;
@@ -100,6 +102,11 @@
         courseId={pageProps.courseId} 
         {goTo} 
       />
+      <!-- Quotation -->
+    {:else if currentPage === "Quotation"}
+      <Quotation {goTo} />
+      {:else if currentPage === "QuotationInvoice"}
+      <QuotationInvoice {goTo} />
     {/if}
   </Layout>
 {/if}

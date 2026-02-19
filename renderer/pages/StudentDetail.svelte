@@ -1,7 +1,7 @@
 <script>
   import { onMount } from "svelte";
+  import { faArrowLeft, faEdit } from "@fortawesome/free-solid-svg-icons";
   import { FontAwesomeIcon } from "@fortawesome/svelte-fontawesome";
-  import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 
   export let studentId;
   export let goTo;
@@ -10,262 +10,457 @@
   let loading = true;
   let error = "";
 
-  // helper to safely show values
-  const show = (v) => (v === null || v === undefined || v === "" ? "—" : v);
-
   onMount(async () => {
     try {
-      console.log("📌 StudentDetail mounted with ID:", studentId);
-
-      if (!studentId) {
-        error = "Invalid student ID";
-        loading = false;
-        return;
-      }
-
-      // call the IPC handler
-      const result = await window.api.getStudentById(studentId);
-
-      if (!result) {
+      student = await window.api.getStudentById(studentId);
+      if (!student) {
         error = "Student not found";
-      } else {
-        // normalize keys (ensure frontend can use camelCase if needed)
-        student = {
-          ...result,
-          student_number: result.student_number || "—",
-          name: result.name || "—",
-          surname: result.surname || "—",
-          initials: result.initials || "—",
-          gender: result.gender || "—",
-          dob: result.dob || "—",
-          year: result.year || "—",
-          race: result.race || "—",
-          nationality: result.nationality || "—",
-          highest_qualification: result.highest_qualification || "—",
-          email: result.email || "—",
-          telephone: result.telephone || "—",
-          cell: result.cell || "—",
-          street_number: result.street_number || "",
-          street_name: result.street_name || "",
-          town: result.town || "",
-          city: result.city || "",
-          province: result.province || "",
-          next_of_kin_name: result.next_of_kin_name || "—",
-          next_of_kin_relation: result.next_of_kin_relation || "—",
-          next_of_kin_contact: result.next_of_kin_contact || "—",
-          mother_first_name: result.mother_first_name || "—",
-          mother_surname: result.mother_surname || "—",
-          mother_phone: result.mother_phone || "—",
-          father_first_name: result.father_first_name || "—",
-          father_surname: result.father_surname || "—",
-          father_phone: result.father_phone || "—",
-        };
       }
     } catch (e) {
-      console.error("❌ Failed to load student:", e);
+      console.error("Failed to load student:", e);
       error = "Failed to load student";
     } finally {
       loading = false;
     }
   });
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return "—";
+    try {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+    } catch {
+      return dateStr;
+    }
+  };
+
+  const display = (value) => value || "—";
 </script>
 
 <div class="detail-page">
-  <button class="back-btn" on:click={() => goTo("Students")}>
-    <FontAwesomeIcon icon={faArrowLeft} />
-    Back
-  </button>
+  <div class="top-bar">
+    <button class="btn secondary" on:click={() => goTo("Students")}>
+      <FontAwesomeIcon icon={faArrowLeft} /> Back
+    </button>
+    {#if student}
+      <button
+        class="btn primary"
+        on:click={() => goTo("EditStudent", { id: student.id })}
+      >
+        <FontAwesomeIcon icon={faEdit} /> Edit Student
+      </button>
+    {/if}
+  </div>
 
   {#if loading}
-    <p class="state-text">Loading…</p>
+    <p class="state-msg">Loading student details…</p>
   {:else if error}
-    <p class="state-text error">{error}</p>
+    <p class="state-msg error">{error}</p>
   {:else if student}
-    <!-- STUDENT DETAILS -->
-    <div class="table-section">
-      <h3>Student Details</h3>
-      <table>
-        <tr
-          ><td class="label">Student No</td><td
-            >{show(student.student_number)}</td
-          ></tr
-        >
-        <tr
-          ><td class="label">Name</td><td
-            >{show(student.name)} {show(student.surname)}</td
-          ></tr
-        >
-        <tr><td class="label">Initials</td><td>{show(student.initials)}</td></tr
-        >
-        <tr><td class="label">Gender</td><td>{show(student.gender)}</td></tr>
-        <tr><td class="label">DOB</td><td>{show(student.dob)}</td></tr>
-        <tr><td class="label">Year</td><td>{show(student.year)}</td></tr>
-        <tr><td class="label">Race</td><td>{show(student.race)}</td></tr>
-        <tr
-          ><td class="label">Nationality</td><td>{show(student.nationality)}</td
-          ></tr
-        >
-        <tr
-          ><td class="label">Qualification</td><td
-            >{show(student.highest_qualification)}</td
-          ></tr
-        >
-      </table>
+    <div class="page-header">
+      <h1>{student.surname}, {student.name}</h1>
+      <p class="student-number">Student No: {student.student_number}</p>
     </div>
 
-    <!-- CONTACT -->
-    <div class="table-section">
-      <h3>Contact</h3>
-      <table>
-        <tr><td class="label">Email</td><td>{show(student.email)}</td></tr>
-        <tr
-          ><td class="label">Telephone</td><td>{show(student.telephone)}</td
-          ></tr
-        >
-        <tr><td class="label">Cell</td><td>{show(student.cell)}</td></tr>
-      </table>
-    </div>
+    <!-- ══ LEARNER INFORMATION ══ -->
+    <section class="detail-section">
+      <h2>Learner Information</h2>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="label">Registration Date</span>
+          <span class="value">{formatDate(student.registration_date)}</span>
+        </div>
 
-    <!-- ADDRESS -->
-    <div class="table-section">
-      <h3>Address</h3>
-      <table>
-        <tr>
-          <td class="label">Address</td>
-          <td>
-            {show(student.street_number)}
-            {show(student.street_name)}<br />
-            {show(student.town)}, {show(student.city)}<br />
-            {show(student.province)}
-          </td>
-        </tr>
-      </table>
-    </div>
+        <div class="detail-item">
+          <span class="label">Attendance Category</span>
+          <span class="value">{display(student.attendance_category)}</span>
+        </div>
 
-    <!-- NEXT OF KIN -->
-    <div class="table-section">
-      <h3>Next of Kin</h3>
-      <table>
-        <tr
-          ><td class="label">Name</td><td>{show(student.next_of_kin_name)}</td
-          ></tr
-        >
-        <tr
-          ><td class="label">Relation</td><td
-            >{show(student.next_of_kin_relation)}</td
-          ></tr
-        >
-        <tr
-          ><td class="label">Contact</td><td
-            >{show(student.next_of_kin_contact)}</td
-          ></tr
-        >
-      </table>
-    </div>
+        <div class="detail-item">
+          <span class="label">Title</span>
+          <span class="value">{display(student.title)}</span>
+        </div>
 
-    <!-- PARENTS -->
-    <div class="table-section">
-      <h3>Parents</h3>
-      <table>
-        <tr>
-          <td class="label">Mother</td>
-          <td
-            >{show(student.mother_first_name)}
-            {show(student.mother_surname)}<br />{show(student.mother_phone)}</td
-          >
-        </tr>
-        <tr>
-          <td class="label">Father</td>
-          <td
-            >{show(student.father_first_name)}
-            {show(student.father_surname)}<br />{show(student.father_phone)}</td
-          >
-        </tr>
-      </table>
-    </div>
-  {:else}
-    <p class="state-text error">Student not found</p>
+        <div class="detail-item">
+          <span class="label">Surname</span>
+          <span class="value">{display(student.surname)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">First Name(s)</span>
+          <span class="value">{display(student.name)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Initials</span>
+          <span class="value">{display(student.initials)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Gender</span>
+          <span class="value">
+            {student.gender === "M"
+              ? "Male"
+              : student.gender === "F"
+                ? "Female"
+                : student.gender === "O"
+                  ? "Other"
+                  : "—"}
+          </span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Date of Birth</span>
+          <span class="value">{formatDate(student.dob)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">ID / Passport No.</span>
+          <span class="value">{display(student.id_passport)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Nationality</span>
+          <span class="value">{display(student.nationality)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Home Language</span>
+          <span class="value">{display(student.home_language)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Race</span>
+          <span class="value">{display(student.race)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Previous Grade</span>
+          <span class="value">{display(student.previous_grade)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Previous School / College</span>
+          <span class="value">{display(student.previous_school)}</span>
+        </div>
+
+        <div class="detail-item full-width">
+          <span class="label">Highest Qualification</span>
+          <span class="value">{display(student.highest_qualification)}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ ADDRESS & CONTACT ══ -->
+    <section class="detail-section">
+      <h2>Address & Contact</h2>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="label">Street Number</span>
+          <span class="value">{display(student.street_number)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Street Name</span>
+          <span class="value">{display(student.street_name)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Town</span>
+          <span class="value">{display(student.town)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">City</span>
+          <span class="value">{display(student.city)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Province</span>
+          <span class="value">{display(student.province)}</span>
+        </div>
+
+        <div class="detail-item full-width">
+          <span class="label">Postal Address</span>
+          <span class="value">{display(student.postal_address)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Telephone (Home)</span>
+          <span class="value">{display(student.telephone)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Cell</span>
+          <span class="value">{display(student.cell)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Email Address</span>
+          <span class="value">{display(student.email)}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ NEXT OF KIN ══ -->
+    <section class="detail-section">
+      <h2>Next of Kin</h2>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="label">Name</span>
+          <span class="value">{display(student.next_of_kin_name)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Relation</span>
+          <span class="value">{display(student.next_of_kin_relation)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Contact</span>
+          <span class="value">{display(student.next_of_kin_contact)}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ PARTY RESPONSIBLE ══ -->
+    <section class="detail-section">
+      <h2>Party Responsible for Fees</h2>
+      <div class="detail-grid">
+        <div class="detail-item full-width">
+          <span class="label">Responsible Party</span>
+          <span class="value">{display(student.party_responsible)}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ MOTHER DETAILS ══ -->
+    <section class="detail-section">
+      <h2>Mother Details</h2>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="label">First Name</span>
+          <span class="value">{display(student.mother_first_name)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Surname</span>
+          <span class="value">{display(student.mother_surname)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Email</span>
+          <span class="value">{display(student.mother_email)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Phone</span>
+          <span class="value">{display(student.mother_phone)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Alt Phone</span>
+          <span class="value">{display(student.mother_alt_phone)}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ FATHER DETAILS ══ -->
+    <section class="detail-section">
+      <h2>Father Details</h2>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="label">First Name</span>
+          <span class="value">{display(student.father_first_name)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Surname</span>
+          <span class="value">{display(student.father_surname)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Email</span>
+          <span class="value">{display(student.father_email)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Phone</span>
+          <span class="value">{display(student.father_phone)}</span>
+        </div>
+
+        <div class="detail-item">
+          <span class="label">Alt Phone</span>
+          <span class="value">{display(student.father_alt_phone)}</span>
+        </div>
+      </div>
+    </section>
   {/if}
 </div>
 
 <style>
+  :root {
+    --primary: #f97316;
+    --primary-dark: #c2410c;
+    --border: #e2e8f0;
+    --muted: #64748b;
+  }
+
   .detail-page {
-    padding: 2rem;
-    max-width: 900px;
-    margin: auto;
-    font-family: "Segoe UI", sans-serif;
-    color: #111827;
-    background: transparent;
-    min-height: 100vh;
+    padding: 2rem 1rem;
+    max-width: 1100px;
+    margin: 0 auto;
   }
 
-  .back-btn {
-    display: inline-flex;
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
-    background: transparent;
-    border: none;
-    color: #111827;
-    font-size: 0.95rem;
-    font-family: sans-serif;
-    font-weight: 600;
-    padding: 0.5rem 1.25rem;
-    border-radius: 8px;
-    cursor: pointer;
     margin-bottom: 1rem;
-    transition:
-      background 0.2s,
-      box-shadow 0.2s;
   }
 
-  .back-btn:hover {
-    background: #ffffff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  }
-
-  .table-section {
-    background: #fff !important;
-    padding: 1.5rem 2rem;
+  .page-header {
+    background: white;
+    padding: 2rem 2.5rem;
+    margin-bottom: 1.5rem;
     border-radius: 12px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-    margin-bottom: 2rem;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
   }
 
-  .table-section h3 {
-    font-size: 1.35rem;
-    margin-bottom: 1rem;
-    border-left: 4px solid #331b67;
-    padding-left: 0.5rem;
+  .page-header h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #111827;
+    font-family: system-ui, sans-serif;
+  }
+
+  .student-number {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .detail-section {
+    background: #ffffff;
+    padding: 2rem 2.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  h2 {
+    margin: 0 0 1.75rem 0;
+    font-size: 1.15rem;
+    font-weight: 600;
     color: #1f2937;
-    font-family: sans-serif;
+    padding-left: 0.5rem;
+    border-left: 3px solid var(--primary);
+    font-family: system-ui, sans-serif;
   }
 
-  table {
-    width: 100%;
-    border-collapse: collapse;
+  .detail-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
   }
 
-  td {
-    padding: 0.65rem 0.75rem;
+  .detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex: 1 1 45%;
+  }
+
+  .detail-item.full-width {
+    flex: 1 1 100%;
   }
 
   .label {
+    font-family: system-ui, sans-serif;
     font-weight: 600;
-    color: #6b7280;
-    width: 150px;
-    font-family: sans-serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
   }
 
-  .state-text {
+  .value {
+    font-family: system-ui, sans-serif;
+    font-size: 1rem;
+    color: #111827;
+    font-weight: 500;
+    padding: 0.5rem 0;
+  }
+
+  .state-msg {
     text-align: center;
-    padding: 2rem;
+    padding: 3rem;
     color: #6b7280;
-    font-family: sans-serif;
+    font-size: 1rem;
   }
 
-  .state-text.error {
+  .state-msg.error {
     color: #dc2626;
     font-weight: 600;
-    font-family: sans-serif;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+  }
+
+  .btn.primary {
+    background: var(--primary);
+    color: white;
+  }
+
+  .btn.primary:hover {
+    background: var(--primary-dark);
+  }
+
+  .btn.secondary {
+    background: transparent;
+    color: #111827;
+    border: 1px solid var(--border);
+  }
+
+  .btn.secondary:hover {
+    background: #f3f4f6;
+  }
+
+  @media (max-width: 720px) {
+    .detail-grid {
+      flex-direction: column;
+    }
+
+    .detail-section {
+      padding: 1.5rem;
+    }
+
+    .page-header {
+      padding: 1.5rem;
+    }
+
+    .top-bar {
+      flex-direction: column;
+      gap: 0.75rem;
+      align-items: stretch;
+    }
   }
 </style>
